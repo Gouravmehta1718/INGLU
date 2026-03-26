@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LocalConnect - Services Directory</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+  <!-- ==================== NAVBAR ==================== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#" class="nav-logo" onclick="showPage('home')">
+        <i class="fas fa-map-marker-alt"></i> LocalConnect
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#" onclick="showPage('home')" class="nav-link active" data-page="home">Home</a>
+        <a href="#" onclick="showPage('hospitals')" class="nav-link" data-page="hospitals">Hospitals</a>
+        <a href="#" onclick="showPage('beauticians')" class="nav-link" data-page="beauticians">Beauticians</a>
+        <a href="#" onclick="showPage('schools')" class="nav-link" data-page="schools">Schools</a>
+        <a href="#" onclick="showPage('bookmarks')" class="nav-link" data-page="bookmarks">
+          <i class="fas fa-bookmark"></i> Saved
+        </a>
+      </div>
+      <div class="nav-actions">
+        <!-- Logged out state -->
+        <div id="authButtons">
+          <button class="btn btn-outline" onclick="openModal('loginModal')">Log In</button>
+          <button class="btn btn-primary" onclick="openModal('signupModal')">Sign Up</button>
+        </div>
+        <!-- Logged in state -->
+        <div id="userMenu" class="user-menu hidden">
+          <button class="btn btn-outline" onclick="showPage('dashboard')">
+            <i class="fas fa-th-large"></i> Dashboard
+          </button>
+          <div class="user-avatar" onclick="toggleDropdown()" id="avatarBtn">
+            <span id="userInitial">U</span>
+          </div>
+          <div class="dropdown hidden" id="userDropdown">
+            <div class="dropdown-header">
+              <strong id="dropdownName">User</strong>
+              <span class="role-badge" id="dropdownRole">user</span>
+            </div>
+            <a href="#" onclick="showPage('dashboard')"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+        <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-content">
+        <h1>Find Trusted Local Services <span class="highlight">Near You</span></h1>
+        <p>Discover hospitals, beauticians, schools and more — all verified and reviewed by your community.</p>
+        <div class="hero-search">
+          <input type="text" placeholder="Search services, areas..." id="heroSearch" onkeyup="handleHeroSearch(event)">
+          <button class="btn btn-primary" onclick="performHeroSearch()"><i class="fas fa-search"></i> Search</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><strong id="statListings">0</strong><span>Listings</span></div>
+          <div class="stat"><strong id="statReviews">0</strong><span>Reviews</span></div>
+          <div class="stat"><strong id="statUsers">0</strong><span>Users</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="container">
+      <h2 class="section-title">Browse Categories</h2>
+      <div class="categories-grid">
+        <div class="category-card" onclick="showPage('hospitals')">
+          <div class="category-icon hospital"><i class="fas fa-hospital"></i></div>
+          <h3>Hospitals</h3>
+          <p id="countHospitals">0 listings</p>
+        </div>
+        <div class="category-card" onclick="showPage('beauticians')">
+          <div class="category-icon beautician"><i class="fas fa-spa"></i></div>
+          <h3>Beauticians</h3>
+          <p id="countBeauticians">0 listings</p>
+        </div>
+        <div class="category-card" onclick="showPage('schools')">
+          <div class="category-icon school"><i class="fas fa-graduation-cap"></i></div>
+          <h3>Schools</h3>
+          <p id="countSchools">0 listings</p>
+        </div>
+      </div>
+
+      <!-- Top Rated -->
+      <h2 class="section-title">Top Rated Services</h2>
+      <div class="listings-grid" id="topRatedGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== CATEGORY PAGES ==================== -->
+  <section class="page" id="page-hospitals">
+    <div class="page-header hospital-header">
+      <div class="container">
+        <h1><i class="fas fa-hospital"></i> Hospitals & Clinics</h1>
+        <p>Find the best healthcare facilities near you</p>
+      </div>
+    </div>
+    <div class="container">
+      <div class="filters-bar" id="filters-hospitals"></div>
+      <div class="listings-grid" id="grid-hospitals"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-beauticians">
+    <div class="page-header beautician-header">
+      <div class="container">
+        <h1><i class="fas fa-spa"></i> Beauticians & Salons</h1>
+        <p>Discover top-rated beauty professionals</p>
+      </div>
+    </div>
+    <div class="container">
+      <div class="filters-bar" id="filters-beauticians"></div>
+      <div class="listings-grid" id="grid-beauticians"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-schools">
+    <div class="page-header school-header">
+      <div class="container">
+        <h1><i class="fas fa-graduation-cap"></i> Schools & Institutes</h1>
+        <p>Quality education options in your area</p>
+      </div>
+    </div>
+    <div class="container">
+      <div class="filters-bar" id="filters-schools"></div>
+      <div class="listings-grid" id="grid-schools"></div>
+    </div>
+  </section>
+
+  <!-- ==================== BOOKMARKS PAGE ==================== -->
+  <section class="page" id="page-bookmarks">
+    <div class="page-header bookmark-header">
+      <div class="container">
+        <h1><i class="fas fa-bookmark"></i> Saved Listings</h1>
+        <p>Your bookmarked services</p>
+      </div>
+    </div>
+    <div class="container">
+      <div class="listings-grid" id="grid-bookmarks"></div>
+      <div class="empty-state hidden" id="emptyBookmarks">
+        <i class="fas fa-bookmark"></i>
+        <h3>No saved listings yet</h3>
+        <p>Bookmark your favorite services to find them quickly</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DASHBOARD ==================== -->
+  <section class="page" id="page-dashboard">
+    <div class="container">
+      <div class="dashboard">
+        <div class="dashboard-sidebar">
+          <div class="dash-user-info">
+            <div class="dash-avatar" id="dashAvatar">U</div>
+            <h3 id="dashName">User</h3>
+            <span class="role-badge" id="dashRole">user</span>
+          </div>
+          <nav class="dash-nav">
+            <a href="#" class="dash-link active" onclick="showDashTab('overview')" data-tab="overview">
+              <i class="fas fa-th-large"></i> Overview
+            </a>
+            <a href="#" class="dash-link" onclick="showDashTab('my-listings')" data-tab="my-listings">
+              <i class="fas fa-list"></i> My Listings
+            </a>
+            <a href="#" class="dash-link" onclick="showDashTab('add-listing')" data-tab="add-listing">
+              <i class="fas fa-plus-circle"></i> Add Listing
+            </a>
+            <a href="#" class="dash-link" onclick="showDashTab('my-reviews')" data-tab="my-reviews">
+              <i class="fas fa-star"></i> My Reviews
+            </a>
+            <!-- Admin only tabs -->
+            <a href="#" class="dash-link admin-only hidden" onclick="showDashTab('pending')" data-tab="pending">
+              <i class="fas fa-clock"></i> Pending Approval
+            </a>
+            <a href="#" class="dash-link admin-only hidden" onclick="showDashTab('manage-users')" data-tab="manage-users">
+              <i class="fas fa-users"></i> Manage Users
+            </a>
+          </nav>
+        </div>
+
+        <div class="dashboard-content">
+          <!-- Overview Tab -->
+          <div class="dash-tab active" id="tab-overview">
+            <h2>Dashboard Overview</h2>
+            <div class="dash-stats" id="dashStats"></div>
+          </div>
+
+          <!-- My Listings Tab -->
+          <div class="dash-tab" id="tab-my-listings">
+            <h2>My Listings</h2>
+            <div id="myListingsGrid" class="listings-grid"></div>
+          </div>
+
+          <!-- Add Listing Tab -->
+          <div class="dash-tab" id="tab-add-listing">
+            <h2>Add New Listing</h2>
+            <form class="listing-form" id="addListingForm" onsubmit="submitListing(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Business Name *</label>
+                  <input type="text" id="listingName" required placeholder="e.g. City Hospital">
+                </div>
+                <div class="form-group">
+                  <label>Category *</label>
+                  <select id="listingCategory" required>
+                    <option value="">Select category</option>
+                    <option value="hospital">Hospital / Clinic</option>
+                    <option value="beautician">Beautician / Salon</option>
+                    <option value="school">School / Institute</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Phone *</label>
+                  <input type="tel" id="listingPhone" required placeholder="+91 98765 43210">
+                </div>
+                <div class="form-group">
+                  <label>Area *</label>
+                  <select id="listingArea" required>
+                    <option value="">Select area</option>
+                    <option value="Downtown">Downtown</option>
+                    <option value="Suburbs">Suburbs</option>
+                    <option value="Midtown">Midtown</option>
+                    <option value="Eastside">Eastside</option>
+                    <option value="Westside">Westside</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Full Address *</label>
+                <input type="text" id="listingAddress" required placeholder="123 Main Street, City">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Sub-type</label>
+                  <input type="text" id="listingType" placeholder="e.g. Multispecialty, Hair Salon, CBSE">
+                </div>
+                <div class="form-group">
+                  <label>Hours</label>
+                  <select id="listingHours">
+                    <option value="regular">Regular Hours</option>
+                    <option value="24x7">Open 24x7</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <textarea id="listingDesc" rows="3" placeholder="Describe the business..."></textarea>
+              </div>
+              <div class="form-group">
+                <label>Image URL (optional)</label>
+                <input type="url" id="listingImage" placeholder="https://example.com/image.jpg">
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-paper-plane"></i> Submit for Approval
+              </button>
+            </form>
+          </div>
+
+          <!-- My Reviews Tab -->
+          <div class="dash-tab" id="tab-my-reviews">
+            <h2>My Reviews</h2>
+            <div id="myReviewsList"></div>
+          </div>
+
+          <!-- Admin: Pending Approval -->
+          <div class="dash-tab" id="tab-pending">
+            <h2>Pending Approval</h2>
+            <div id="pendingGrid" class="listings-grid"></div>
+          </div>
+
+          <!-- Admin: Manage Users -->
+          <div class="dash-tab" id="tab-manage-users">
+            <h2>Manage Users</h2>
+            <div class="table-wrap">
+              <table class="data-table" id="usersTable">
+                <thead>
+                  <tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LISTING DETAIL MODAL ==================== -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal modal-lg">
+      <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIN MODAL ==================== -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+      <h2><i class="fas fa-sign-in-alt"></i> Log In</h2>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Log In</button>
+      </form>
+      <p class="modal-footer-text">
+        Don't have an account? <a href="#" onclick="closeModal('loginModal');openModal('signupModal')">Sign Up</a>
+      </p>
+      <div class="demo-accounts">
+        <p><strong>Demo Accounts:</strong></p>
+        <button class="btn btn-outline btn-sm" onclick="demoLogin('user')">User</button>
+        <button class="btn btn-outline btn-sm" onclick="demoLogin('owner')">Owner</button>
+        <button class="btn btn-outline btn-sm" onclick="demoLogin('admin')">Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SIGNUP MODAL ==================== -->
+  <div class="modal-overlay" id="signupModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('signupModal')">&times;</button>
+      <h2><i class="fas fa-user-plus"></i> Sign Up</h2>
+      <form onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="signupName" required placeholder="John Doe">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="signupEmail" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="signupPassword" required minlength="6" placeholder="Min 6 characters">
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="signupRole">
+            <option value="user">User</option>
+            <option value="owner">Business Owner</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      </form>
+      <p class="modal-footer-text">
+        Already have an account? <a href="#" onclick="closeModal('signupModal');openModal('loginModal')">Log In</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== REVIEW MODAL ==================== -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('reviewModal')">&times;</button>
+      <h2><i class="fas fa-star"></i> Write a Review</h2>
+      <form onsubmit="submitReview(event)">
+        <input type="hidden" id="reviewListingId">
+        <div class="form-group">
+          <label>Rating</label>
+          <div class="star-input" id="starInput">
+            <i class="fas fa-star" data-val="1" onclick="setRating(1)"></i>
+            <i class="fas fa-star" data-val="2" onclick="setRating(2)"></i>
+            <i class="fas fa-star" data-val="3" onclick="setRating(3)"></i>
+            <i class="fas fa-star" data-val="4" onclick="setRating(4)"></i>
+            <i class="fas fa-star" data-val="5" onclick="setRating(5)"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Comment</label>
+          <textarea id="reviewComment" rows="3" required placeholder="Share your experience..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Submit Review</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div class="toast hidden" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3><i class="fas fa-map-marker-alt"></i> LocalConnect</h3>
+          <p>Your trusted local services directory. Find, review, and connect with the best businesses near you.</p>
+        </div>
+        <div>
+          <h4>Categories</h4>
+          <a href="#" onclick="showPage('hospitals')">Hospitals</a>
+          <a href="#" onclick="showPage('beauticians')">Beauticians</a>
+          <a href="#" onclick="showPage('schools')">Schools</a>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <a href="#" onclick="showPage('home')">Home</a>
+          <a href="#" onclick="openModal('loginModal')">Login</a>
+          <a href="#" onclick="openModal('signupModal')">Sign Up</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 LocalConnect. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
